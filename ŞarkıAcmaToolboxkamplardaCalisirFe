@@ -1,0 +1,148 @@
+-- Services
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ScreenGui oluştur
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "xxxomer12345678 MUSİC SCRİPT FE 1️⃣"
+ScreenGui.Parent = game.CoreGui
+
+-- Ana Frame
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 400, 0, 300)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -150)
+Frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+
+local FrameCorner = Instance.new("UICorner")
+FrameCorner.CornerRadius = UDim.new(0,15)
+FrameCorner.Parent = Frame
+
+-- Başlık
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,0,0,40)
+Title.Position = UDim2.new(0,0,0,0)
+Title.BackgroundColor3 = Color3.fromRGB(50,50,50)
+Title.Text = "MUSİC SCRİPT FE 1️⃣"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = Frame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0,15)
+TitleCorner.Parent = Title
+
+-- UIListLayout
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0,10)
+Layout.FillDirection = Enum.FillDirection.Vertical
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Frame
+
+-- Sürükleme fonksiyonu (mobil ve fare destekli)
+local function makeDraggable(frame)
+    local dragging, dragInput, dragStart, startPos
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+                                 startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        TweenService:Create(frame, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = newPos}):Play()
+    end
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            update(input)
+        end
+    end)
+end
+
+makeDraggable(Frame)
+
+-- Yazı alanları oluştur
+local function createTextBox(placeholder)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(1,-20,0,50)
+    box.BackgroundColor3 = Color3.fromRGB(60,60,60)
+    box.TextColor3 = Color3.fromRGB(255,255,255)
+    box.PlaceholderText = placeholder
+    box.ClearTextOnFocus = false
+    box.Text = ""
+    box.Parent = Frame
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,10)
+    corner.Parent = box
+    return box
+end
+
+local SongIdBox = createTextBox("Şarkı ID'si girin")
+local PitchBox = createTextBox("Pitch (ör: 1)")
+local VolumeBox = createTextBox("Volume (ör: 1)")
+
+-- Buton oluştur
+local PlayButton = Instance.new("TextButton")
+PlayButton.Size = UDim2.new(1,-20,0,50)
+PlayButton.BackgroundColor3 = Color3.fromRGB(80,80,80)
+PlayButton.TextColor3 = Color3.fromRGB(255,255,255)
+PlayButton.Text = "Çal!"
+PlayButton.Font = Enum.Font.GothamBold
+PlayButton.TextSize = 18
+PlayButton.Parent = Frame
+
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(0,10)
+ButtonCorner.Parent = PlayButton
+
+-- Buton tıklama fonksiyonu
+PlayButton.MouseButton1Click:Connect(function()
+    local songId = SongIdBox.Text
+    local pitch = tonumber(PitchBox.Text) or 1
+    local volume = tonumber(VolumeBox.Text) or 1
+
+    -- Workspace içinde AC6_FE_Sounds remote kontrolü
+    for _, model in pairs(workspace:GetDescendants()) do
+        if model:IsA("RemoteEvent") and model.Name:match("AC6_FE_Sounds") then
+            -- Yeni ses oluştur
+            local args1 = {
+                [1] = "newSound",
+                [2] = "UL!=rKXsvI",
+                [3] = game:GetService("TestService"),
+                [4] = "rbxassetid://"..songId,
+                [5] = pitch,
+                [6] = math.huge,
+                [7] = true
+            }
+            model:FireServer(unpack(args1))
+
+            -- Çal
+            local args2 = {
+                [1] = "playSound",
+                [2] = "UL!=rKXsvI"
+            }
+            model:FireServer(unpack(args2))
+        end
+    end
+end)
